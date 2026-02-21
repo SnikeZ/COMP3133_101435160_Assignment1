@@ -5,6 +5,7 @@ import resolvers from './resolvers/resolvers.js';
 import schemas from './schemas/schema.js';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@as-integrations/express5';
+import jwt from 'jsonwebtoken';
 
 
 
@@ -27,7 +28,21 @@ async function startServer() {
 
     await server.start();
 
-    app.use('/graphql', express.json(), expressMiddleware(server));
+    app.use('/graphql', express.json(), expressMiddleware(server, {
+        context: async ({ req }) => {
+            const authHeader = req.headers.authorization || '';
+            const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+            if (token) {
+                try {
+                    const decoded = jwt.verify(token, process.env.JWT_SECRET ?? 'ebaldin');
+                    return { userId: decoded.userId };
+                } catch {
+                    // invalid/expired token — context will have no userId
+                }
+            }
+            return {};
+        }
+    }));
 
     app.listen(process.env.PORT, async () => {
         console.log(`🚀 Server ready at http://localhost:${process.env.PORT}`);

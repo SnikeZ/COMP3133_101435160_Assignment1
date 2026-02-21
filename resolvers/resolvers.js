@@ -1,4 +1,5 @@
 import User from "../models/user.js";
+import Employee from "../models/employee.js";
 import { GraphQLError } from "graphql";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -49,6 +50,17 @@ const resolvers = {
             const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET ?? "ebaldin", { expiresIn: '7d' });
 
             return { token, user };
+        },
+
+        addEmployee: async (_, args, context) => {
+            if (!context.userId) {
+                throw new GraphQLError('Unauthorized', {
+                    extensions: { code: 'UNAUTHENTICATED' }
+                });
+            }
+            const newEmployee = new Employee(args);
+            await newEmployee.save();
+            return newEmployee;
         }
     }
 
