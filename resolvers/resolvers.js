@@ -72,6 +72,25 @@ const resolvers = {
             const newEmployee = new Employee(args);
             await newEmployee.save();
             return newEmployee;
+        },
+
+        updateEmployee: async (_, { id, ...fields }, context) => {
+            if (!context.userId) {
+                throw new GraphQLError('Unauthorized', {
+                    extensions: { code: 'UNAUTHENTICATED' }
+                });
+            }
+            const updated = await Employee.findByIdAndUpdate(
+                id,
+                { ...fields, updated_at: new Date() },
+                { new: true }
+            );
+            if (!updated) {
+                throw new GraphQLError('Employee not found', {
+                    extensions: { code: 'NOT_FOUND' }
+                });
+            }
+            return updated;
         }
     }
 
