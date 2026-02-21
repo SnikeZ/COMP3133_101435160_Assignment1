@@ -29,7 +29,7 @@ type Employee {
 }
 
 type Query {
-    _empty: String
+    getEmployees: [Employee!]!
 }
 
 type AuthPayload {

@@ -7,7 +7,9 @@ import jwt from "jsonwebtoken";
 const resolvers = {
 
     Query: {
-
+        getEmployees: async () => {
+            return await Employee.find();
+        }
     },
 
     Mutation: {
