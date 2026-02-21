@@ -91,6 +91,21 @@ const resolvers = {
                 });
             }
             return updated;
+        },
+
+        deleteEmployee: async (_, { id }, context) => {
+            if (!context.userId) {
+                throw new GraphQLError('Unauthorized', {
+                    extensions: { code: 'UNAUTHENTICATED' }
+                });
+            }
+            const deleted = await Employee.findByIdAndDelete(id);
+            if (!deleted) {
+                throw new GraphQLError('Employee not found', {
+                    extensions: { code: 'NOT_FOUND' }
+                });
+            }
+            return true;
         }
     }
 

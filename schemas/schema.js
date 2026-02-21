@@ -65,6 +65,7 @@ type Mutation {
         department: String
         employee_photo: String
     ): Employee
+    deleteEmployee(id: ID!): Boolean!
 }
 
 `
