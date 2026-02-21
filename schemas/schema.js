@@ -31,6 +31,7 @@ type Employee {
 type Query {
     getEmployees: [Employee!]!
     getEmployee(id: ID!): Employee
+    searchEmployees(department: String, designation: String): [Employee!]!
 }
 
 type AuthPayload {

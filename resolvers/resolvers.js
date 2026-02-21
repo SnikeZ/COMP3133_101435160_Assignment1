@@ -12,6 +12,12 @@ const resolvers = {
         },
         getEmployee: async (_, { id }) => {
             return await Employee.findById(id);
+        },
+        searchEmployees: async (_, { department, designation }) => {
+            const filter = {};
+            if (department) filter.department = department;
+            if (designation) filter.designation = designation;
+            return await Employee.find(filter);
         }
     },
 
