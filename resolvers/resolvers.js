@@ -1,6 +1,7 @@
 import User from "../models/user.js";
 import { GraphQLError } from "graphql";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 const resolvers = {
 
@@ -28,6 +29,26 @@ const resolvers = {
             })
             await newUser.save();
             return newUser;
+        },
+
+        login: async (_, { email, password }) => {
+            const user = await User.findOne({ email });
+            if (!user) {
+                throw new GraphQLError('Invalid email or password', {
+                    extensions: { code: 'BAD_USER_INPUT' }
+                });
+            }
+
+            const valid = await bcrypt.compare(password, user.password);
+            if (!valid) {
+                throw new GraphQLError('Invalid email or password', {
+                    extensions: { code: 'BAD_USER_INPUT' }
+                });
+            }
+
+            const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET ?? "ebaldin", { expiresIn: '7d' });
+
+            return { token, user };
         }
     }
 

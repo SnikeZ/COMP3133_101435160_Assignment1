@@ -17,8 +17,14 @@ type Query {
     _empty: String
 }
 
+type AuthPayload {
+    token: String!
+    user: User!
+}
+
 type Mutation {
     signUp(username: String!, email: String!, password: String!): User!
+    login(email: String!, password: String!): AuthPayload!
 }
 
 `
