@@ -9,6 +9,9 @@ const resolvers = {
     Query: {
         getEmployees: async () => {
             return await Employee.find();
+        },
+        getEmployee: async (_, { id }) => {
+            return await Employee.findById(id);
         }
     },
 

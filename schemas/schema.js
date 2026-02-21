@@ -30,6 +30,7 @@ type Employee {
 
 type Query {
     getEmployees: [Employee!]!
+    getEmployee(id: ID!): Employee
 }
 
 type AuthPayload {
